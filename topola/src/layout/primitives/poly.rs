@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 use derive_more::{Constructor, From};
+use polygon_unionfind::{Centroid, Polygon};
 use serde::{Deserialize, Serialize};
 
 use crate::layout::compounds::{ComponentId, NetId, PinId};
@@ -50,8 +51,13 @@ pub struct Poly {
 
 impl Poly {
     pub fn new(spec: PolySpec) -> Self {
+        let [x, y] = Centroid::centroid(&Polygon {
+            exterior: spec.vertices.iter().map(|v| [v.x, v.y]).collect(),
+            interiors: Vec::new(),
+        });
+
         Self {
-            centroid: Vector2::<i64>::poly_centroid(&spec.vertices),
+            centroid: Vector2::new(x, y),
             spec,
         }
     }

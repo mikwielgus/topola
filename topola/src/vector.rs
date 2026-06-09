@@ -243,36 +243,6 @@ macro_rules! impl_vector2_rotate_around_point {
 impl_vector2_rotate_around_point!(f32);
 impl_vector2_rotate_around_point!(f64);
 
-macro_rules! impl_poly_centroid {
-    ($type:ty) => {
-        impl Vector2<$type> {
-            pub fn poly_centroid(poly: &[Vector2<$type>]) -> Self {
-                crate::profile_function!();
-                let mut sum = Vector2::new(0 as $type, 0 as $type);
-
-                for vertex in poly.iter() {
-                    sum += *vertex;
-                }
-
-                sum / poly.len() as $type
-            }
-        }
-    };
-}
-
-impl_poly_centroid!(i8);
-impl_poly_centroid!(i16);
-impl_poly_centroid!(i32);
-impl_poly_centroid!(i64);
-impl_poly_centroid!(i128);
-impl_poly_centroid!(u8);
-impl_poly_centroid!(u16);
-impl_poly_centroid!(u32);
-impl_poly_centroid!(u64);
-impl_poly_centroid!(u128);
-impl_poly_centroid!(f32);
-impl_poly_centroid!(f64);
-
 #[derive(
     Add,
     AddAssign,
