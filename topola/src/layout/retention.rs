@@ -3,11 +3,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 use crate::{
-    Rect2,
     layout::{
-        Layout,
         compounds::{ComponentId, PinId},
         primitives::PrimitiveId,
+        Layout,
     },
     vector::Vector2,
 };

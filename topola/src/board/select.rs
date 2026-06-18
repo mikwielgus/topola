@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
+use std::collections::BTreeSet;
+
 use crate::{
     board::{
         Board,
@@ -9,11 +11,35 @@ use crate::{
             ComponentSelection, ComponentSelector, NetSelector, PinSelection, PinSelector,
         },
     },
-    layout::primitives::{JointId, PolyId, SegId, ViaId},
+    layout::{
+        compounds::ComponentId,
+        primitives::{JointId, PolyId, SegId, ViaId},
+    },
 };
 
 impl Board {
-    pub fn pins_to_components(&mut self, pin_selection: PinSelection) -> ComponentSelection {
+    pub fn components_infringees(
+        &self,
+        component_selection: ComponentSelection,
+    ) -> ComponentSelection {
+        let mut infringees = BTreeSet::<ComponentId>::new();
+
+        for selector in component_selection {
+            let Some(component) = self.component_id(&selector.component) else {
+                continue;
+            };
+
+            infringees.extend(
+                self.layout
+                    .locate_component_infringements(component)
+                    .map(|infringement| infringement.infringee()),
+            );
+        }
+
+        self.components_selection(infringees)
+    }
+
+    pub fn pins_to_components(&self, pin_selection: PinSelection) -> ComponentSelection {
         let mut component_selection = ComponentSelection::new();
 
         for selector in pin_selection.0 {
@@ -75,6 +101,23 @@ impl Board {
         }
 
         component_selection
+    }
+
+    pub fn components_selection(
+        &self,
+        ids: impl IntoIterator<Item = ComponentId>,
+    ) -> ComponentSelection {
+        ComponentSelection(
+            ids.into_iter()
+                .filter_map(|id| self.component_selector(id))
+                .collect(),
+        )
+    }
+
+    pub fn component_selector(&self, id: ComponentId) -> Option<ComponentSelector> {
+        Some(ComponentSelector {
+            component: self.component_name(id)?.to_string(),
+        })
     }
 
     pub fn joint_component_selector(&self, id: JointId) -> Option<ComponentSelector> {

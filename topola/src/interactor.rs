@@ -5,7 +5,10 @@
 use std::ops::ControlFlow;
 
 use crate::{
-    autoplacer::{AutoplacerSchedule, interactors::AutoplacerMasterInteractor},
+    autoplacer::{
+        AutoplacerSchedule,
+        interactors::{AutoplacerMasterInteractor, JostlerMasterInteractor},
+    },
     board::{
         Board,
         interactors::{BoardMasterInteractor, SelectInteractor},
@@ -25,7 +28,12 @@ pub trait Interactor {
     fn hold(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) {
         let _ = (board, layer, pointer);
     }
-    fn release(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) -> ControlFlow<()> {
+    fn release(
+        &mut self,
+        board: &mut Board,
+        layer: LayerId,
+        pointer: Vector2<i64>,
+    ) -> ControlFlow<()> {
         let _ = (board, layer, pointer);
         ControlFlow::Continue(())
     }
@@ -37,12 +45,14 @@ pub trait Interactor {
 pub enum MasterInteractor {
     Board(BoardMasterInteractor),
     Autoplacer(AutoplacerMasterInteractor),
+    Jostler(JostlerMasterInteractor),
 }
 
 impl MasterInteractor {
-    pub fn new(selection: PersistableSelection) -> Self {
-        Self::Board(crate::board::interactors::BoardMasterInteractor::new(
-            selection,
+    pub fn new(board: &mut Board, selection: PersistableSelection) -> Self {
+        Self::Jostler(JostlerMasterInteractor::new(
+            board,
+            BoardMasterInteractor::new(selection),
         ))
     }
 
@@ -55,6 +65,22 @@ impl MasterInteractor {
                     schedule,
                 ));
             }
+            Self::Jostler(jostler_master) => {
+                *self = Self::Autoplacer(AutoplacerMasterInteractor::new(
+                    board,
+                    jostler_master.board_master().clone(),
+                    schedule,
+                ));
+            }
+            _ => (),
+        }
+    }
+
+    pub fn jostle(&mut self, board: &mut Board) {
+        match self {
+            Self::Board(board_master) => {
+                *self = Self::Jostler(JostlerMasterInteractor::new(board, board_master.clone()));
+            }
             _ => (),
         }
     }
@@ -63,6 +89,7 @@ impl MasterInteractor {
         match self {
             Self::Board(board_master) => board_master.selection(),
             Self::Autoplacer(autoplacer_master) => autoplacer_master.selection(),
+            Self::Jostler(jostler_master) => jostler_master.selection(),
         }
     }
 
@@ -70,6 +97,7 @@ impl MasterInteractor {
         match self {
             Self::Board(board_master) => board_master.select_interactor(),
             Self::Autoplacer(autoplacer_master) => autoplacer_master.select_interactor(),
+            Self::Jostler(jostler_master) => jostler_master.select_interactor(),
         }
     }
 }
@@ -85,6 +113,13 @@ impl Interactor for MasterInteractor {
 
                 ControlFlow::Continue(())
             }
+            Self::Jostler(interactor) => {
+                if interactor.step(board).is_break() {
+                    *self = Self::Board(interactor.board_master().clone());
+                }
+
+                ControlFlow::Continue(())
+            }
         }
     }
 
@@ -92,6 +127,7 @@ impl Interactor for MasterInteractor {
         match self {
             Self::Board(interactor) => interactor.delete(board),
             Self::Autoplacer(interactor) => interactor.delete(board),
+            Self::Jostler(interactor) => interactor.delete(board),
         }
     }
 
@@ -99,13 +135,20 @@ impl Interactor for MasterInteractor {
         match self {
             Self::Board(interactor) => interactor.hold(board, layer, pointer),
             Self::Autoplacer(interactor) => interactor.hold(board, layer, pointer),
+            Self::Jostler(interactor) => interactor.hold(board, layer, pointer),
         }
     }
 
-    fn release(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) -> ControlFlow<()> {
+    fn release(
+        &mut self,
+        board: &mut Board,
+        layer: LayerId,
+        pointer: Vector2<i64>,
+    ) -> ControlFlow<()> {
         match self {
             Self::Board(interactor) => interactor.release(board, layer, pointer),
             Self::Autoplacer(interactor) => interactor.release(board, layer, pointer),
+            Self::Jostler(interactor) => interactor.release(board, layer, pointer),
         }
     }
 
@@ -113,6 +156,7 @@ impl Interactor for MasterInteractor {
         match self {
             Self::Board(interactor) => interactor.abort(board),
             Self::Autoplacer(interactor) => interactor.abort(board),
+            Self::Jostler(interactor) => interactor.abort(board),
         }
     }
 }

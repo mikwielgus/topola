@@ -7,34 +7,39 @@ use std::ops::ControlFlow;
 use derive_getters::Getters;
 
 use crate::{
-    autoplacer::{Autoplacer, AutoplacerSchedule},
+    AutoplacerSchedule, Interactor, Vector2,
+    autoplacer::Jostler,
     board::{
         Board,
         interactors::{BoardMasterInteractor, SelectInteractor},
-        selections::PersistableSelection,
     },
-    interactor::Interactor,
     layout::LayerId,
-    vector::Vector2,
+    selections::PersistableSelection,
 };
 
 #[derive(Getters)]
-pub struct AutoplacerMasterInteractor {
+pub struct JostlerMasterInteractor {
     board_master: BoardMasterInteractor,
-    autoplacer: Autoplacer,
+    jostler: Jostler,
 }
 
-impl AutoplacerMasterInteractor {
-    pub fn new(
-        board: &mut Board,
-        board_master: BoardMasterInteractor,
-        schedule: AutoplacerSchedule,
-    ) -> Self {
+impl JostlerMasterInteractor {
+    pub fn new(board: &mut Board, board_master: BoardMasterInteractor) -> Self {
         let selection = board_master.selection().components.clone();
 
         Self {
             board_master,
-            autoplacer: Autoplacer::new(board, selection, schedule),
+            jostler: Jostler::new(
+                board,
+                selection,
+                AutoplacerSchedule {
+                    initial_temperature: 500.0,
+                    temperature_common_ratio: 0.95,
+                    initial_std_dev: 500.0,
+                    std_dev_common_ratio: 0.995,
+                    max_steps: 300,
+                },
+            ),
         }
     }
 
@@ -47,17 +52,23 @@ impl AutoplacerMasterInteractor {
     }
 }
 
-impl Interactor for AutoplacerMasterInteractor {
+impl Interactor for JostlerMasterInteractor {
     fn step(&mut self, board: &mut Board) -> ControlFlow<()> {
         crate::profile_function!();
-        self.autoplacer.step(board)
+
+        self.jostler.step(board)
     }
 
     fn hold(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) {
         self.board_master.hold(board, layer, pointer);
     }
 
-    fn release(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) -> ControlFlow<()> {
+    fn release(
+        &mut self,
+        board: &mut Board,
+        layer: LayerId,
+        pointer: Vector2<i64>,
+    ) -> ControlFlow<()> {
         self.board_master.release(board, layer, pointer)
     }
 

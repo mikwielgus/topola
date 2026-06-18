@@ -18,10 +18,11 @@ pub struct Controller {
 impl Controller {
     pub fn new(board: Board, tr: &Translator) -> Self {
         let appearance_panel = LayersPanel::new(&board);
-        let workspace = Workspace::new(board);
+        let mut workspace = Workspace::new(board);
+        let selection = workspace.selection().clone();
 
         Self {
-            master_interactor: MasterInteractor::new(workspace.selection().clone()),
+            master_interactor: MasterInteractor::new(workspace.board_mut(), selection),
             workspace,
             appearance_panel,
             dt_accum: 0.0,
@@ -35,6 +36,7 @@ impl Controller {
         dt: f64,
     ) -> bool {
         crate::profile_function!();
+
         let instant = Instant::now();
 
         if step_rate.is_some() {
@@ -63,11 +65,13 @@ impl Controller {
 
     pub fn step(&mut self, _tr: &Translator) -> ControlFlow<()> {
         crate::profile_function!();
+
         self.master_interactor.step(self.workspace.board_mut())
     }
 
     pub fn update_appearance_panel(&mut self, ctx: &egui::Context) {
         crate::profile_function!();
+
         let Self {
             workspace,
             appearance_panel,
@@ -87,6 +91,7 @@ impl Controller {
         ui: &mut egui::Ui,
     ) {
         crate::profile_function!();
+
         if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             let board_master =
                 if let MasterInteractor::Autoplacer(interactor) = &self.master_interactor {
@@ -117,8 +122,11 @@ impl Controller {
                 Vector2::new(pointer_on_scene_pos.x as i64, pointer_on_scene_pos.y as i64);
             maybe_pointer_on_scene = Some(pointer_on_scene);
 
+            let selection = self.workspace.selection().clone();
+
             if primary_pressed && scene_hovered {
-                self.master_interactor = MasterInteractor::new(self.workspace.selection().clone());
+                self.master_interactor =
+                    MasterInteractor::new(self.workspace.board_mut(), selection);
             }
 
             if primary_down {

@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-mod master;
+mod autoplacer;
+mod jostler;
 
-pub use master::AutoplacerMasterInteractor;
+pub use autoplacer::AutoplacerMasterInteractor;
+pub use jostler::JostlerMasterInteractor;

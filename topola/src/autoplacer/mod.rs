@@ -3,6 +3,9 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
 pub mod interactors;
+mod jostler;
+
+pub use crate::autoplacer::jostler::Jostler;
 
 use std::ops::ControlFlow;
 
@@ -18,6 +21,7 @@ use crate::{
     vector::Vector2,
 };
 
+#[derive(Clone, Copy)]
 pub struct AutoplacerSchedule {
     pub initial_temperature: f64,
     pub temperature_common_ratio: f64,
@@ -32,6 +36,7 @@ pub struct AutoplacerStepParams {
     std_dev: f64,
 }
 
+#[derive(Clone)]
 pub struct Autoplacer {
     components: Vec<ComponentId>,
     schedule: AutoplacerSchedule,
@@ -39,11 +44,7 @@ pub struct Autoplacer {
 }
 
 impl Autoplacer {
-    pub fn new(
-        board: &mut Board,
-        selection: ComponentSelection,
-        schedule: AutoplacerSchedule,
-    ) -> Self {
+    pub fn new(board: &Board, selection: ComponentSelection, schedule: AutoplacerSchedule) -> Self {
         Self {
             components: board.resolve_components(selection).collect(),
             schedule,
@@ -108,7 +109,9 @@ impl Autoplacer {
 
         let last_cost = self.component_cost(board, component, params);
         let translation = self.sample_move(params);
+
         board.move_resolved_components_by(&[component], translation);
+
         let new_cost = self.component_cost(board, component, params);
         let delta_cost = new_cost - last_cost;
 
@@ -123,8 +126,10 @@ impl Autoplacer {
 
     fn sample_move(&self, params: AutoplacerStepParams) -> Vector2<i64> {
         crate::profile_function!();
+
         let dx_gaussian = Normal::new(0.0, params.std_dev).unwrap();
         let dy_gaussian = Normal::new(0.0, params.std_dev).unwrap();
+
         Vector2::new(
             dx_gaussian.sample(&mut rand::rng()) as i64,
             dy_gaussian.sample(&mut rand::rng()) as i64,
