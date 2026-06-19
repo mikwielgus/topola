@@ -58,7 +58,7 @@ impl LayerId {
     }
 }
 
-#[derive(Clone, Debug, Delta, Getters)]
+#[derive(Clone, Debug, Default, Delta, Getters)]
 pub struct Layout {
     #[undoredo(skip)]
     boundary: Vec<Vector2<i64>>,

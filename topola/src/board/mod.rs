@@ -27,7 +27,7 @@ use crate::{
     vector::Vector2,
 };
 
-#[derive(Clone, Debug, Getters, Delta)]
+#[derive(Clone, Debug, Default, Getters, Delta)]
 pub struct Board {
     layout: Layout,
     #[getter(skip)]

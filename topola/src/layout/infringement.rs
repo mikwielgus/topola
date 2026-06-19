@@ -6,15 +6,15 @@ use std::collections::BTreeSet;
 
 use derive_more::Constructor;
 use rstar::{
+    AABB, RTree,
     primitives::{GeomWithData, Rectangle},
-    RTree, AABB,
 };
 use serde::{Deserialize, Serialize};
 
 use crate::layout::{
+    Layout,
     compounds::{ComponentId, NetId, PinId},
     primitives::{JointId, PolyId, PrimitiveId, SegId, ViaId},
-    Layout,
 };
 
 #[derive(

@@ -66,7 +66,13 @@ impl Controller {
     pub fn step(&mut self, _tr: &Translator) -> ControlFlow<()> {
         crate::profile_function!();
 
-        self.master_interactor.step(self.workspace.board_mut())
+        let result = self.master_interactor.step(self.workspace.board_mut());
+
+        if let ControlFlow::Break(()) = result {
+            self.workspace.commit();
+        }
+
+        result
     }
 
     pub fn update_appearance_panel(&mut self, ctx: &egui::Context) {

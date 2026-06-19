@@ -109,16 +109,18 @@ impl Interactor for MasterInteractor {
             Self::Autoplacer(interactor) => {
                 if interactor.step(board).is_break() {
                     *self = Self::Board(interactor.board_master().clone());
+                    ControlFlow::Break(())
+                } else {
+                    ControlFlow::Continue(())
                 }
-
-                ControlFlow::Continue(())
             }
             Self::Jostler(interactor) => {
                 if interactor.step(board).is_break() {
                     *self = Self::Board(interactor.board_master().clone());
+                    ControlFlow::Break(())
+                } else {
+                    ControlFlow::Continue(())
                 }
-
-                ControlFlow::Continue(())
             }
         }
     }

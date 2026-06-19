@@ -4,9 +4,9 @@
 
 use crate::{
     layout::{
+        Layout,
         compounds::{ComponentId, PinId},
         primitives::PrimitiveId,
-        Layout,
     },
     vector::Vector2,
 };

@@ -11,10 +11,10 @@ use std::ops::ControlFlow;
 
 use rand::RngExt;
 use rand_distr::{Distribution, Normal};
-use undoredo::{FlushDelta, ResetDelta};
+use undoredo::{Delta, ExtendDelta, FlushDelta, ResetDelta};
 
 use crate::{
-    board::Board,
+    board::{Board, BoardHalfDelta},
     layout::{Layout, compounds::ComponentId},
     orientation::Orientation,
     selections::ComponentSelection,
@@ -41,6 +41,7 @@ pub struct Autoplacer {
     components: Vec<ComponentId>,
     schedule: AutoplacerSchedule,
     step_counter: u64,
+    origin_delta: Delta<BoardHalfDelta>,
 }
 
 impl Autoplacer {
@@ -49,6 +50,7 @@ impl Autoplacer {
             components: board.resolve_components(selection).collect(),
             schedule,
             step_counter: 0,
+            origin_delta: Delta::new(),
         }
     }
 
@@ -75,6 +77,7 @@ impl Autoplacer {
             self.step_counter += 1;
             control_flow
         } else {
+            board.extend_delta(self.origin_delta.clone());
             ControlFlow::Break(())
         }
     }
@@ -136,12 +139,13 @@ impl Autoplacer {
         )
     }
 
+    #[inline]
     fn accept_move(&mut self, board: &mut Board) {
         crate::profile_function!();
-        //self.origin_delta = self.origin_delta.clone().merge_delta(board.flush_delta());
-        board.flush_delta();
+        self.origin_delta = self.origin_delta.clone().merge_deltas(board.flush_delta());
     }
 
+    #[inline]
     fn reject_move(&mut self, board: &mut Board) {
         crate::profile_function!();
         board.reset_delta();
@@ -172,6 +176,7 @@ impl Autoplacer {
 
     fn repulsion_cost(&self, layout: &Layout, component: ComponentId) -> i64 {
         crate::profile_function!();
+
         layout
             .locate_component_repulsions(component, Orientation::Oblique)
             .map(|vector| 1000 * (vector.x.abs() + vector.y.abs()))
@@ -180,6 +185,7 @@ impl Autoplacer {
 
     fn attraction_cost(&self, layout: &Layout, component: ComponentId) -> f64 {
         crate::profile_function!();
+
         layout
             .component_attractions(component)
             .map(|vector| {
@@ -192,6 +198,7 @@ impl Autoplacer {
 
     fn retention_cost(&self, layout: &Layout, component: ComponentId) -> i64 {
         crate::profile_function!();
+
         layout
             .component_retentions(component)
             .map(|vector| 1000 * (vector.x.abs() + vector.y.abs()))
