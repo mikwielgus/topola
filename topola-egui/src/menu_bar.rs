@@ -28,6 +28,8 @@ pub struct MenuBar {
     pub fix_step_rate: bool,
     pub step_rate: f64,
     #[serde(default)]
+    pub show_monitor: bool,
+    #[serde(default)]
     pub show_profiler: bool,
     #[serde(default)]
     pub show_repulsions: bool,
@@ -46,6 +48,7 @@ impl MenuBar {
         Self {
             fix_step_rate: false,
             step_rate: 1.0,
+            show_monitor: false,
             show_profiler: false,
             show_repulsions: false,
             show_attractions: false,
@@ -113,10 +116,14 @@ impl MenuBar {
                             );
                         });
 
+                        ui.separator();
+
+                        if ui.button(tr.text("tr-menu-debug-monitor")).clicked() {
+                            self.show_monitor = true;
+                        }
+
                         #[cfg(feature = "profiler")]
                         {
-                            ui.separator();
-
                             if ui.button(tr.text("tr-menu-debug-profiler")).clicked() {
                                 self.show_profiler = true;
                             }
@@ -169,13 +176,11 @@ impl MenuBar {
                             temperature_common_ratio: 0.98,
                             initial_std_dev: 1000.0,
                             std_dev_common_ratio: 0.995,
-                            max_steps: 500,
+                            max_steps: 5000,
                         },
                     );
                 }
             }
         });
-
-        crate::profiler::profiler_window(ctx, &mut self.show_profiler);
     }
 }

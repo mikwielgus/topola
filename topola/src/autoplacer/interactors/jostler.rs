@@ -38,7 +38,7 @@ impl JostlerMasterInteractor {
                     temperature_common_ratio: 0.95,
                     initial_std_dev: 500.0,
                     std_dev_common_ratio: 0.995,
-                    max_steps: 300,
+                    max_steps: 3000,
                 },
             ),
             prev_pointer: None,

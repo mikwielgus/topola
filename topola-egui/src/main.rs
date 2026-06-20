@@ -12,6 +12,7 @@ mod debug_overlay;
 mod display;
 mod layers_panel;
 mod menu_bar;
+mod monitor;
 mod profiler;
 mod translator;
 mod viewport;

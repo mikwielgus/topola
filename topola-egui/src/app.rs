@@ -9,7 +9,8 @@ use topola::board::Board;
 use unic_langid::langid;
 
 use crate::{
-    controller::Controller, menu_bar::MenuBar, translator::Translator, viewport::Viewport,
+    controller::Controller, menu_bar::MenuBar, monitor::Monitor, translator::Translator,
+    viewport::Viewport,
 };
 
 pub struct App {
@@ -22,6 +23,7 @@ pub struct App {
 
     menu_bar: MenuBar,
     viewport: Viewport,
+    monitor: Monitor,
     controller: Option<Controller>,
 }
 
@@ -32,6 +34,7 @@ impl Default for App {
             content_channel: channel(),
             menu_bar: MenuBar::new(),
             viewport: Viewport::new(),
+            monitor: Monitor::new(),
             controller: None,
         }
     }
@@ -146,6 +149,13 @@ impl eframe::App for App {
             ctx,
             &self.menu_bar,
             self.controller.as_mut(),
+        );
+
+        crate::profiler::update_profiler_window(ctx, &mut self.menu_bar.show_profiler);
+        self.monitor.update(
+            ctx,
+            &mut self.menu_bar.show_monitor,
+            self.controller.as_ref(),
         );
 
         self.update_locale();

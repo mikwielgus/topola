@@ -2,8 +2,6 @@
 //
 // SPDX-License-Identifier: MIT OR Apache-2.0
 
-mod profiler;
-
 mod autoplacer;
 mod autorouter;
 pub mod board;
@@ -15,6 +13,7 @@ mod math;
 mod navmesher;
 mod orientation;
 mod pathfinder;
+mod profiler;
 mod ratsnest;
 mod rect;
 mod router;
