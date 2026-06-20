@@ -39,23 +39,23 @@ impl Interactor for BoardMasterInteractor {
         board.delete_net_free_primitives(self.selection.nets.clone());
     }
 
-    fn hold(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) {
-        if self.select_interactor.is_none() && self.drag_move_interactor.is_none() {
-            if board.components_contain_point(&self.selection.components, pointer) {
-                self.drag_move_interactor = Some(DragMoveInteractor::new(
-                    pointer,
-                    layer,
-                    self.selection.components.clone(),
-                ));
-            } else {
-                self.select_interactor = Some(SelectInteractor::new(
-                    pointer,
-                    self.selection.clone(),
-                    SelectionCombineMode::Replace,
-                ));
-            }
+    fn press(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) {
+        if board.components_contain_point(&self.selection.components, pointer) {
+            self.drag_move_interactor = Some(DragMoveInteractor::new(
+                pointer,
+                layer,
+                self.selection.components.clone(),
+            ));
+        } else {
+            self.select_interactor = Some(SelectInteractor::new(
+                pointer,
+                self.selection.clone(),
+                SelectionCombineMode::Replace,
+            ));
         }
+    }
 
+    fn hold(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) {
         if let Some(drag_move_interactor) = self.drag_move_interactor.as_mut() {
             drag_move_interactor.hold(board, layer, pointer);
         } else if let Some(select_interactor) = self.select_interactor.as_mut() {

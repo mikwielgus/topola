@@ -54,6 +54,10 @@ impl Interactor for AutoplacerMasterInteractor {
         self.autoplacer.step(board)
     }
 
+    fn press(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) {
+        self.board_master.press(board, layer, pointer);
+    }
+
     fn hold(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) {
         self.board_master.hold(board, layer, pointer);
     }

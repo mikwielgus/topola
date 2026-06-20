@@ -25,6 +25,9 @@ pub trait Interactor {
     fn delete(&mut self, board: &mut Board) {
         let _ = board;
     }
+    fn press(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) {
+        let _ = (board, layer, pointer);
+    }
     fn hold(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) {
         let _ = (board, layer, pointer);
     }
@@ -85,6 +88,17 @@ impl MasterInteractor {
         }
     }
 
+    pub fn noclip(&mut self, board: &mut Board) {
+        match self {
+            Self::Jostler(jostler_master) => {
+                *self = Self::Board(BoardMasterInteractor::new(
+                    jostler_master.selection().clone(),
+                ))
+            }
+            _ => (),
+        }
+    }
+
     pub fn selection(&self) -> &PersistableSelection {
         match self {
             Self::Board(board_master) => board_master.selection(),
@@ -114,14 +128,7 @@ impl Interactor for MasterInteractor {
                     ControlFlow::Continue(())
                 }
             }
-            Self::Jostler(interactor) => {
-                if interactor.step(board).is_break() {
-                    *self = Self::Board(interactor.board_master().clone());
-                    ControlFlow::Break(())
-                } else {
-                    ControlFlow::Continue(())
-                }
-            }
+            Self::Jostler(interactor) => interactor.step(board),
         }
     }
 
@@ -130,6 +137,14 @@ impl Interactor for MasterInteractor {
             Self::Board(interactor) => interactor.delete(board),
             Self::Autoplacer(interactor) => interactor.delete(board),
             Self::Jostler(interactor) => interactor.delete(board),
+        }
+    }
+
+    fn press(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) {
+        match self {
+            Self::Board(interactor) => interactor.press(board, layer, pointer),
+            Self::Autoplacer(interactor) => interactor.press(board, layer, pointer),
+            Self::Jostler(interactor) => interactor.press(board, layer, pointer),
         }
     }
 

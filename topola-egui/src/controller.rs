@@ -131,8 +131,13 @@ impl Controller {
             let selection = self.workspace.selection().clone();
 
             if primary_pressed && scene_hovered {
-                self.master_interactor =
-                    MasterInteractor::new(self.workspace.board_mut(), selection);
+                self.master_interactor.press(
+                    self.workspace.board_mut(),
+                    self.appearance_panel.active,
+                    pointer_on_scene,
+                );
+                /*self.master_interactor =
+                MasterInteractor::new(self.workspace.board_mut(), selection);*/
             }
 
             if primary_down {

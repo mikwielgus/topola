@@ -11,7 +11,7 @@ use std::ops::ControlFlow;
 
 use rand::RngExt;
 use rand_distr::{Distribution, Normal};
-use undoredo::{Delta, ExtendDelta, FlushDelta, ResetDelta};
+use undoredo::{ApplyDelta, Delta, ExtendDelta, FlushDelta, ResetDelta};
 
 use crate::{
     board::{Board, BoardHalfDelta},
@@ -82,10 +82,9 @@ impl Autoplacer {
         }
     }
 
-    // TODO.
-    /*pub fn reject(&mut self) {
-
-    }*/
+    pub fn abort(&mut self, board: &mut Board) {
+        board.apply_delta(self.origin_delta.clone().reverse());
+    }
 
     fn step_with_params(
         &mut self,

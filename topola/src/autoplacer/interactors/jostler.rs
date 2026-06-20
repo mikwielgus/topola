@@ -21,6 +21,7 @@ use crate::{
 pub struct JostlerMasterInteractor {
     board_master: BoardMasterInteractor,
     jostler: Jostler,
+    prev_pointer: Option<Vector2<i64>>,
 }
 
 impl JostlerMasterInteractor {
@@ -40,6 +41,7 @@ impl JostlerMasterInteractor {
                     max_steps: 300,
                 },
             ),
+            prev_pointer: None,
         }
     }
 
@@ -56,10 +58,35 @@ impl Interactor for JostlerMasterInteractor {
     fn step(&mut self, board: &mut Board) -> ControlFlow<()> {
         crate::profile_function!();
 
-        self.jostler.step(board)
+        self.jostler.step(board);
+        ControlFlow::Continue(())
+    }
+
+    fn press(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) {
+        self.board_master.press(board, layer, pointer);
     }
 
     fn hold(&mut self, board: &mut Board, layer: LayerId, pointer: Vector2<i64>) {
+        if let Some(prev_pointer) = self.prev_pointer {
+            if pointer != prev_pointer {
+                self.jostler.abort(board);
+                self.jostler = Jostler::new(
+                    board,
+                    self.board_master.selection().components.clone(),
+                    AutoplacerSchedule {
+                        initial_temperature: 500.0,
+                        temperature_common_ratio: 0.95,
+                        initial_std_dev: 500.0,
+                        std_dev_common_ratio: 0.995,
+                        max_steps: 300,
+                    },
+                );
+            }
+        }
+
+        self.prev_pointer = Some(pointer);
+
+        //self.jostler.hold(board, layer, pointer);
         self.board_master.hold(board, layer, pointer);
     }
 
