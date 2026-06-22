@@ -3,12 +3,17 @@
 # SPDX-License-Identifier: MIT
 
 [package]
-name = "specctra_derive"
+name = "topola_specctra_derive"
+description = "Derive macros for topola_specctra."
 version = "0.1.0"
 edition = "2021"
+repository = "https://codeberg.org/topola/topola"
+documentation = "https://docs.rs/topola_specctra_derive"
+license = "MIT"
 
 [lib]
 proc-macro = true
+name = "specctra_derive"
 
 [dependencies]
 proc-macro2 = "1.0"

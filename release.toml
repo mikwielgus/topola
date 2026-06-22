@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Topola contributors
+#
+# SPDX-License-Identifier: MIT
+
+shared-version = true
+pre-release-commit-message = "Release {{version}}"
+tag-name = "{{version}}"

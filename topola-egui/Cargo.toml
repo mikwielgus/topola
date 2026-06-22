@@ -7,6 +7,12 @@ name = "topola-egui"
 description = "Graphical user interface for Topola PCB router in Egui/Eframe framework."
 version = "0.1.0"
 edition = "2024"
+publish = false
+repository = "https://codeberg.org/topola/topola"
+license = "MIT OR Apache-2.0"
+
+[package.metadata.release]
+release = false
 
 [features]
 default = ["xdg-portal"]
@@ -32,7 +38,7 @@ eframe = { version = "0.33", default-features = false, features = [
 fluent-templates = "0.13"
 log = "0.4"
 rfd = { version = "0.17", default-features = false }
-specctra = { path = "../specctra" }
+specctra = { package = "topola_specctra", path = "../specctra" }
 topola = { path = "../topola" }
 unic-langid = { version = "0.9", features = ["macros", "serde"] }
 

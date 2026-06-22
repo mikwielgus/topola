@@ -7,6 +7,12 @@ name = "topola"
 description = "Work-in-progress free and open-source topological (rubberband) router and autorouter for printed circuit boards (PCBs)"
 version = "0.1.0"
 edition = "2024"
+repository = "https://codeberg.org/topola/topola"
+documentation = "https://docs.rs/topola"
+readme = "../README.md"
+license = "MIT OR Apache-2.0"
+keywords = ["pcb", "router", "autorouter", "eda", "specctra"]
+categories = ["simulation", "algorithms"]
 
 [features]
 profiler = ["puffin"]
@@ -24,7 +30,7 @@ rand_distr = "0.6"
 rstar = "0.12"
 serde.workspace = true
 spade = "2.15"
-specctra = { path = "../specctra" }
+specctra = { package = "topola_specctra", version = "0.1", path = "../specctra" }
 stable-vec = "0.4"
 undoredo.workspace = true
 puffin = { version = "0.20", optional = true }
