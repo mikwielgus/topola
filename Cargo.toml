@@ -38,7 +38,7 @@ features = ["derive", "rc"]
 
 [package]
 name = "topola"
-description = "Work-in-progress free and open-source topological (rubberband) router and autorouter for printed circuit boards (PCBs)"
+description = "Work-in-progress free and open-source topological (rubberband) router and autorouter for printed circuit boards (PCBs)."
 version = "0.1.0"
 edition = "2021"
 
