@@ -5,7 +5,7 @@
 //! Module for handling Specctra's mesadata - design rules, as well as layers
 //! or net properties
 
-use bimap::BiBTreeMap;
+use bidimap::BiBTreeMap;
 use std::collections::BTreeMap;
 
 use crate::{
